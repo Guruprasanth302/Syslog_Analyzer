@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📶 Signal Strength Analyzer</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #0f172a, #1e293b);
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #475569;
+      --primary1: #2563eb;
+      --primary2: #0ea5e9;
+      --accent-soft: #e0e7ff;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+    }
+    .page {
+      padding: 20px 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      width: 500px;
+      min-height: 150px;
+      flex: 0 0 500px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .input-box {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #f8fafc;
+    }
+    .btn-primary {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary2), var(--primary1));
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(14, 165, 233, 0.35);
+      background: linear-gradient(135deg, #2ea5ff, #1d4ed8);
+    }
+    .btn-ghost {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+    .btn-warn {
+      padding: 9px 12px;
+      border: 1px solid #fbbf24;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff7ed, #fffbea);
+      color: #92400e;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-warn:hover {
+      background: linear-gradient(135deg, #ffe8c7, #ffdca1);
+      box-shadow: 0 6px 14px rgba(251, 191, 36, 0.35);
+      transform: translateY(-1px);
+    }
+    .filter-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      align-items: start;
+    }
+    .header-glow {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(8px);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #475569;
+    }
+    th {
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+    tr:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <header class="header-glow" style="padding: 16px 18px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="width:32px; height:32px; border-radius:10px; background: linear-gradient(135deg, #2563eb, #4f46e5); display:grid; place-items:center; color:#fff; font-size:16px; box-shadow: 0 8px 18px rgba(37,99,235,0.28);">
+        📶
+      </div>
+      <div>
+        <div style="color:#010b18;font-size:17px; font-weight:700; letter-spacing:-0.18px;">Signal Strength Visualizer & Analyzer</div>
+        <div style="color:#010b18; font-size:12px;">Monitor AP metrics and signal quality at a glance</div>
+      </div>
+    </div>
+  </header>
+
+  <div style="padding:20px;">
+    <main class="page" style="display:flex; flex-direction:row; gap:16px; justify-content:flex-start; align-items:flex-start; background: linear-gradient(135deg, #486eee, #3b82f6); padding:20px;margin-bottom:20px;">
+      <section class="card" style="flex:1; max-width:calc(50% - 8px); height:180px; overflow:auto;">
+        <div class="card-title" style="color:#ebecee">Data Uploading</div>
+        <div class="card-sub" style="color:#ebecee">Select one or more Excel files to upload (xlsx or xls) for analysis.</div>
+        <div class="controls-row">
+          <input id="file-input" type="file" accept=".xlsx,.xls" multiple class="input-box" />
+          <button id="upload-btn" class="btn-primary">Upload</button>
+        </div>
+        <div id="file-list" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; font-size:12px; color:#ebecee"></div>
+        <div id="uploaded-list" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; font-size:12px; color:#ebecee"></div>
+      </section>
+
+      <section class="card" style="flex:1; max-width:calc(50% - 8px); height:180px; overflow:auto;">
+        <div class="card-title">Data Filtration</div>
+        <div class="card-sub" style="color:#ebecee">Filter using values found in your uploaded files.</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="filter-date" class="input-box" style="padding:8px 10px; font-size:12px;">
+            <option value="all">Date</option>
+          </select>
+          <select id="filter-store" class="input-box" style="padding:8px 10px; font-size:12px;">
+            <option value="all">Store_id</option>
+          </select>
+          <select id="filter-ap" class="input-box" style="padding:8px 10px; font-size:12px;">
+            <option value="all">Ap_number</option>
+          </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="apply-filters" class="btn-primary">Apply filters</button>
+            <button id="clear-filters" class="btn-warn">Clear filters</button>
+          </div>
+        </div>
+        <div id="filter-results" style="margin-top:12px; font-size:13px;color:#ebecee">No data yet.</div>
+      </section>
+    </main>
+
+    <main class="page" style="display:flex; flex-direction:row; gap:16px; justify-content:flex-start; align-items:flex-start;">
+      <section class="card" style="flex:1; max-width:calc(50% - 8px); height:300px; overflow:auto;">
+        <div class="card-title">Predictions</div>
+        <div class="card-sub" style="color:#ebecee">Predicted weak signal APs for the next week.</div>
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="padding:8px; border-bottom:1px solid #475569;">Store</th>
+              <th style="padding:8px; border-bottom:1px solid #475569;">AP</th>
+              <th style="padding:8px; border-bottom:1px solid #475569;">Signal Strength</th>
+              <th style="padding:8px; border-bottom:1px solid #475569;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-tbody">
+            <tr>
+              <td colspan="4" style="padding:8px; border-bottom:1px solid #475569; text-align:center; color:#f1f5f9;">No predictions yet.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; margin-top:10px;">
+          <button id="prev-page" class="btn-ghost" disabled>Previous</button>
+          <span id="page-info" style="color:#ebecee;">Page 1 of 1</span>
+          <button id="next-page" class="btn-ghost" disabled>Next</button>
+        </div>
+      </section>
+    </main>
+
+  <script>
+    const input = document.getElementById("file-input");
+    const fileList = document.getElementById("file-list");
+    const uploadBtn = document.getElementById("upload-btn");
+    const filterDate = document.getElementById("filter-date");
+    const filterStore = document.getElementById("filter-store");
+    const filterAp = document.getElementById("filter-ap");
+    const applyFilters = document.getElementById("apply-filters");
+    const clearFilters = document.getElementById("clear-filters");
+    const filterResults = document.getElementById("filter-results");
+    const uploadedList = document.getElementById("uploaded-list");
+    const predictionsTbody = document.getElementById("predictions-tbody");
+    const prevPageBtn = document.getElementById("prev-page");
+    const nextPageBtn = document.getElementById("next-page");
+    const pageInfo = document.getElementById("page-info");
+    let selected = [];
+    let availableDates = [], availableStores = [], availableAps = [];
+    let uploadController = null;
+    let isUploading = false;
+    let currentPage = 1;
+    let totalPages = 1;
+
+
+    function renderFiles() {
+      fileList.innerHTML = "";
+      if (!selected.length) {
+        fileList.textContent = "No files selected.";
+        return;
+      }
+      selected.forEach((file, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "pill";
+        chip.textContent = file.name;
+        const close = document.createElement("button");
+        close.textContent = "×";
+        close.setAttribute("aria-label", `Remove ${file.name}`);
+        close.style.cssText = "background:transparent; border:none; cursor:pointer; color:#334155; font-size:14px; line-height:1; padding:0 2px;";
+        close.onclick = () => removeFile(idx);
+        chip.appendChild(close);
+        fileList.appendChild(chip);
+      });
+    }
+
+    function syncInput() {
+      const dt = new DataTransfer();
+      selected.forEach(f => dt.items.add(f));
+      input.files = dt.files;
+    }
+
+    function removeFile(index) {
+      const removedFile = selected[index];
+      selected.splice(index, 1);
+      syncInput();
+      renderFiles();
+      if (isUploading) {
+        const remaining = selected.map(f => f.name).join(", ");
+        fileList.textContent = `File "${removedFile.name}" removed. Uploading remaining files: ${remaining || "none"}`;
+        if (uploadController) {
+          uploadController.abort();
+        }
+      }
+    }
+
+    input.addEventListener("change", (e) => {
+      selected = Array.from(e.target.files);
+      renderFiles();
+    });
+
+
+    async function performUpload() {
+      if (isUploading || !selected.length) return;
+      isUploading = true;
+      const original = uploadBtn.textContent;
+      uploadBtn.textContent = "Uploading...";
+      uploadBtn.disabled = true;
+      input.disabled = true;
+      // Disable delete buttons
+      document.querySelectorAll('#uploaded-list button').forEach(btn => btn.disabled = true);
+      uploadController = new AbortController();
+      const form = new FormData();
+      selected.forEach(f => form.append("files", f, f.name));
+      try {
+        const res = await fetch("/upload", { method: "POST", body: form, signal: uploadController.signal });
+        if (!res.ok) {
+          fileList.textContent = "Upload failed: HTTP " + res.status;
+          return;
+        }
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          fileList.textContent = "Upload failed: Invalid JSON response.";
+          return;
+        }
+        if (!data.ok) {
+          fileList.textContent = data.message || "Upload failed.";
+        } else {
+          fileList.textContent = `Uploaded: ${data.saved.join(", ")}`;
+          await refreshUploadedList(data.uploads);
+          await loadFilters();
+          // Reset filters to defaults after new upload
+          filterDate.value = "all";
+          filterStore.value = "all";
+          filterAp.value = "all";
+          filterResults.textContent = "Upload successful. Set filters.";
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          if (selected.length > 0) {
+            // Restart with remaining
+            setTimeout(() => performUpload(), 100);
+            return;
+          }
+        } else {
+          fileList.textContent = "Upload failed: " + err.message;
+        }
+      } finally {
+        isUploading = false;
+        uploadBtn.disabled = false;
+        input.disabled = false;
+        uploadBtn.textContent = original;
+        uploadController = null;
+        // Re-enable delete buttons
+        document.querySelectorAll('#uploaded-list button').forEach(btn => btn.disabled = false);
+      }
+    }
+
+    uploadBtn.addEventListener("click", () => {
+      if (!selected.length) {
+        fileList.textContent = "Please upload the file first.";
+        return;
+      }
+      performUpload();
+    });
+
+    renderFiles();
+
+    async function loadFilters() {
+      try {
+        const res = await fetch("/filter-options");
+        const data = await res.json();
+        const { dates = [], store_ids = [], ap_numbers = [] } = data || {};
+        availableDates = dates;
+        availableStores = store_ids;
+        availableAps = ap_numbers;
+        setOptions(filterDate, dates);
+        setOptions(filterStore, store_ids);
+        setOptions(filterAp, ap_numbers);
+        filterResults.textContent = "Filters loaded. Apply to view data.";
+      } catch {
+        filterResults.textContent = "Could not load filters. Upload data first.";
+      }
+    }
+
+    function setOptions(selectEl, items) {
+      selectEl.innerHTML = "";
+      items.forEach((text) => {
+        const opt = document.createElement("option");
+        if (text === "All") {
+          opt.value = "all";
+        } else {
+          opt.value = text;
+        }
+        opt.textContent = text;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    applyFilters.addEventListener("click", async () => {
+      if (filterDate.options.length <= 1) {
+        filterResults.textContent = "Please check the file is uploaded or not.";
+        return;
+      }
+      filterResults.textContent = "Filters applied.";
+    });
+
+    clearFilters.addEventListener("click", async () => {
+      if (filterDate.options.length <= 1) {
+        filterResults.textContent = "Please upload files and check the filters.";
+        return;
+      }
+      filterDate.value = "all";
+      filterStore.value = "all";
+      filterAp.value = "all";
+      filterResults.textContent = "Filters cleared.";
+      await loadFilters();
+    });
+
+    async function refreshUploadedList(prefetched) {
+      try {
+        const uploads =
+          prefetched ||
+          (await (await fetch("/uploads")).json()).uploads ||
+          [];
+        renderUploads(uploads);
+      } catch {
+        renderUploads([]);
+      }
+    }
+
+    function renderUploads(list) {
+      uploadedList.innerHTML = "";
+      if (!list.length) {
+        uploadedList.textContent = "No files uploaded.";
+        return;
+      }
+      list.forEach((name) => {
+        const chip = document.createElement("span");
+        chip.className = "pill";
+        chip.textContent = name;
+        const close = document.createElement("button");
+        close.textContent = "×";
+        close.setAttribute("aria-label", `Delete ${name}`);
+        close.style.cssText = "background:transparent; border:none; cursor:pointer; color:#334155; font-size:14px; line-height:1; padding:0 2px;";
+        close.onclick = () => deleteUpload(name);
+        chip.appendChild(close);
+        uploadedList.appendChild(chip);
+      });
+    }
+
+    async function deleteUpload(name) {
+      try {
+        const res = await fetch(`/upload/${encodeURIComponent(name)}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          uploadedList.textContent = data.message || "Delete failed.";
+          return;
+        }
+        renderUploads(data.uploads || []);
+        await loadFilters();
+        filterResults.textContent = "File deleted. Filters and predictions refreshed.";
+        selected = [];
+        input.value = "";
+        renderFiles();
+      } catch {
+        uploadedList.textContent = "Delete failed.";
+      }
+    }
+
+    async function loadPredictions() {
+      const params = new URLSearchParams();
+      try {
+        const res = await fetch(`/uploads`);
+        const data = await res.json();
+        if (!data.ok || !data.predictions || data.predictions.length === 0) {
+          const tbody = document.getElementById("predictions-tbody");
+          tbody.innerHTML = `<tr>
+            <td colspan="4" style="padding:8px; border-bottom:1px solid #475569; text-align:center; color:#f1f5f9;">No predictions available</td>
+          </tr>`;
+          return;
+        }
+
+        const tbody = document.getElementById("predictions-tbody");
+        tbody.innerHTML = "";
+        const predictions = data.predictions;
+        predictions.slice(0, 5).forEach(pred => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td style="padding:8px; border-bottom:1px solid #475569;">${pred.store}</td>
+            <td style="padding:8px; border-bottom:1px solid #475569;">${pred.ap}</td>
+            <td style="padding:8px; border-bottom:1px solid #475569;">${pred.predicted_signal} dBm</td>
+            <td style="padding:8px; border-bottom:1px solid #475569; color:#dc2626;">${pred.status}</td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        const pageInfo = document.getElementById("page-info");
+        pageInfo.textContent = `Page 1 of ${Math.ceil(predictions.length / 5)}`;
+        const prevBtn = document.getElementById("prev-page");
+        const nextBtn = document.getElementById("next-page");
+        prevBtn.disabled = true;
+        nextBtn.disabled = predictions.length <= 5;
+
+        let currentPage = 1;
+        prevBtn.onclick = () => {
+          if (currentPage > 1) {
+            currentPage--;
+            updateTable(predictions, currentPage);
+          }
+        };
+        nextBtn.onclick = () => {
+          if (currentPage < Math.ceil(predictions.length / 5)) {
+            currentPage++;
+            updateTable(predictions, currentPage);
+          }
+        };
+
+        function updateTable(predictions, page) {
+          const start = (page - 1) * 5;
+          const end = start + 5;
+          tbody.innerHTML = "";
+          predictions.slice(start, end).forEach(pred => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td style="padding:8px; border-bottom:1px solid #475569;">${pred.store}</td>
+              <td style="padding:8px; border-bottom:1px solid #475569;">${pred.ap}</td>
+              <td style="padding:8px; border-bottom:1px solid #475569;">${pred.predicted_signal} dBm</td>
+              <td style="padding:8px; border-bottom:1px solid #475569; color:#dc2626;">${pred.status}</td>
+            `;
+            tbody.appendChild(row);
+          });
+          pageInfo.textContent = `Page ${page} of ${Math.ceil(predictions.length / 5)}`;
+          prevBtn.disabled = page === 1;
+          nextBtn.disabled = page === Math.ceil(predictions.length / 5);
+        }
+      } catch {
+        const tbody = document.getElementById("predictions-tbody");
+        tbody.innerHTML = `<tr>
+          <td colspan="4" style="padding:8px; border-bottom:1px solid #475569; text-align:center; color:#f1f5f9;">Failed to load predictions</td>
+        </tr>`;
+      }
+    }
+
+    // Call loadPredictions on page load
+    loadPredictions();
+
+
+  </script>
+</body>
+</html>
+
